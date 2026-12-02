@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gesprächsprotokoll</title>
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Gesprächsprotokoll</h1>
+  <button id="btnSettings" class="icon" aria-label="Einstellungen">⚙︎</button>
+</header>
+
+<main>
+  <section id="recorder" class="card">
+    <div id="timer" aria-live="polite">00:00</div>
+    <div id="level"><span></span></div>
+    <button id="btnRec" class="rec">● Aufnahme starten</button>
+    <p class="hint">Gerät mittig auf den Tisch legen. Bei Gruppen: möglichst ruhige Umgebung, nicht durcheinander reden.</p>
+  </section>
+
+  <section>
+    <h2>Aufnahmen</h2>
+    <ul id="list"></ul>
+    <p id="empty" class="hint">Noch keine Aufnahmen.</p>
+  </section>
+</main>
+
+<!-- Einwilligung -->
+<dialog id="dlgConsent">
+  <form method="dialog">
+    <h3>Vor der Aufnahme</h3>
+    <p>Das Aufzeichnen nicht öffentlich gesprochener Worte ohne Einwilligung ist strafbar (§ 201 StGB). Bitte bestätige:</p>
+    <label class="check"><input type="checkbox" id="cInformed" required> Alle Anwesenden wurden über Aufnahme, Zweck und Speicherdauer informiert.</label>
+    <label class="check"><input type="checkbox" id="cAgreed" required> Alle Anwesenden haben eingewilligt.</label>
+    <label>Titel / Anlass<input id="cTitle" placeholder="z. B. Teamworkshop, Runde 2"></label>
+    <label>Teilnehmende (optional)<input id="cPeople" placeholder="Namen oder Anzahl"></label>
+    <menu>
+      <button value="cancel" formnovalidate>Abbrechen</button>
+      <button value="ok" class="primary">Aufnahme starten</button>
+    </menu>
+  </form>
+</dialog>
+
+<!-- Detail -->
+<dialog id="dlgDetail" class="full">
+  <div class="detail">
+    <div class="detailHead">
+      <button id="dClose" class="icon" aria-label="Schließen">←</button>
+      <input id="dTitle" aria-label="Titel">
+    </div>
+    <p id="dMeta" class="hint"></p>
+    <audio id="dAudio" controls preload="metadata"></audio>
+    <div class="row">
+      <button id="dTranscribe" class="primary">Transkribieren</button>
+      <button id="dExport">Als Text exportieren</button>
+      <button id="dDelete" class="danger">Löschen</button>
+    </div>
+    <div id="dProgress" hidden><progress></progress><span></span></div>
+    <p class="hint">Transkript ist bearbeitbar. Tipp auf einen Zeitstempel springt im Audio dorthin.</p>
+    <div id="dSegments"></div>
+  </div>
+</dialog>
+
+<!-- Einstellungen -->
+<dialog id="dlgSettings">
+  <form method="dialog">
+    <h3>Einstellungen</h3>
+    <label>Transkription
+      <select id="sEngine">
+        <option value="local">Auf dem Gerät (Daten bleiben auf dem Handy)</option>
+        <option value="cloud" disabled>Cloud-Dienst (noch nicht eingerichtet)</option>
+      </select>
+    </label>
+    <label>Modell
+      <select id="sModel">
+        <option value="Xenova/whisper-base">Whisper Base – ca. 80 MB, schneller, ungenauer</option>
+        <option value="Xenova/whisper-small">Whisper Small – ca. 250 MB, langsamer, deutlich besser</option>
+      </select>
+    </label>
+    <label>Sprache
+      <select id="sLang">
+        <option value="german">Deutsch</option>
+        <option value="english">Englisch</option>
+      </select>
+    </label>
+    <p class="hint">Das Modell wird beim ersten Transkribieren einmalig von Hugging Face geladen (WLAN empfohlen) und danach im Browser zwischengespeichert. Audio und Text bleiben auf dem Gerät.</p>
+    <p id="sStorage" class="hint"></p>
+    <menu><button value="ok" class="primary">Fertig</button></menu>
+  </form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
