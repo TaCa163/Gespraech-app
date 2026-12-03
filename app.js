@@ -135,16 +135,37 @@ $('#dTranscribe').onclick = async () => {
   btn.disabled = false;
 };
 
-$('#dExport').onclick = () => {
+// ---------- Export & Teilen ----------
+function transcriptText() {
   const c = cur.consent || {};
   const head = [cur.title, new Date(cur.created).toLocaleString('de-DE') + ' · Dauer ' + fmt(cur.duration),
-    c.people ? 'Teilnehmende: ' + c.people : '', c.agreed ? 'Einwilligung aller Anwesenden bestätigt: ' + new Date(c.confirmedAt).toLocaleString('de-DE') : '',
-    cur.transcribedWith ? 'Automatisch transkribiert mit ' + cur.transcribedWith + ' (ungeprüft, kann Fehler enthalten)' : '', ''].filter((x, i) => x || i === 5);
+    c.people && 'Teilnehmende: ' + c.people,
+    c.agreed && 'Einwilligung aller Anwesenden bestätigt: ' + new Date(c.confirmedAt).toLocaleString('de-DE'),
+    cur.transcribedWith && 'Automatisch transkribiert mit ' + cur.transcribedWith + ' (ungeprüft, kann Fehler enthalten)'].filter(Boolean);
   const body = (cur.segments || []).map(s => `[${fmt(s.start)}] ${s.text}`).join('\n');
-  const blob = new Blob([head.join('\n') + '\n' + (body || '(noch kein Transkript)') + '\n'], { type: 'text/plain;charset=utf-8' });
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: cur.title.replace(/[^\wäöüÄÖÜß -]/g, '_') + '.txt' });
+  return head.join('\n') + '\n\n' + (body || '(noch kein Transkript)') + '\n';
+}
+const fileName = () => cur.title.replace(/[^\wäöüÄÖÜß -]/g, '_') + '.txt';
+function download() {
+  const blob = new Blob([transcriptText()], { type: 'text/plain;charset=utf-8' });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: fileName() });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
+}
+async function share(asFile) {
+  if (!cur.segments && !confirm('Es gibt noch kein Transkript. Trotzdem teilen?')) return;
+  const text = transcriptText();
+  let data = { title: cur.title, text };
+  if (asFile) {
+    const file = new File([text], fileName(), { type: 'text/plain' });
+    data = { title: cur.title, files: [file] };
+    if (!navigator.canShare?.(data)) { download(); return; }   // Datei-Teilen nicht unterstützt
+  } else if (!navigator.share) { download(); return; }
+  try { await navigator.share(data); }
+  catch (e) { if (e.name !== 'AbortError') { alert('Teilen fehlgeschlagen (' + e.message + '). Die Datei wird stattdessen heruntergeladen.'); download(); } }
+}
+$('#dShareText').onclick = () => share(false);
+$('#dShareFile').onclick = () => share(true);
+$('#dExport').onclick = download;
 
 // ---------- Start ----------
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
