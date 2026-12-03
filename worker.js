@@ -1,5 +1,5 @@
 // Läuft im Hintergrund, damit die Oberfläche nicht einfriert.
-import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.web.min.js';
+import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
 env.allowLocalModels = false;
 let asr, loaded;
 self.onmessage = async ({ data: { audio, model, language } }) => {
@@ -22,5 +22,6 @@ self.onmessage = async ({ data: { audio, model, language } }) => {
       .map(c => ({ start: c.timestamp[0] ?? 0, end: c.timestamp[1] ?? c.timestamp[0], text: c.text.trim() }))
       .filter(s => s.text);
     self.postMessage({ type: 'done', segments });
-  } catch (e) { self.postMessage({ type: 'error', message: e.message || String(e) }); }
+  } catch (e) { const m = e.message || String(e);
+    self.postMessage({ type: 'error', message: /fetch|network/i.test(m) ? 'Modell konnte nicht von huggingface.co geladen werden (' + m + '). Verbindung prüfen und erneut versuchen.' : m }); }
 };
